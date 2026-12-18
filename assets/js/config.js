@@ -1,14 +1,21 @@
 /* ==========================================================
-   四象日记 · 云端配置
+   四象日记 · 前端配置
    ----------------------------------------------------------
-   把 Supabase 项目的 Project URL 和 anon public key 填进来，
-   保存后刷新页面，“我的 → 数据存放”就会显示“云端已连接”。
-   留空时应用照常可用，只是数据仅保存在当前浏览器里。
+   前端不保存任何密钥。
+   线上（Vercel）默认请求 /api/diary，由后端函数带着环境变量
+   SUPABASE_URL / SUPABASE_ANON_KEY 去访问 Supabase。
+
+   只有在你自己电脑上单独调试后端、想绕过 /api 直接连数据库时，
+   才把下面 supabaseUrl 和 supabaseKey 填上（本机 localhost 生效）。
+   提交代码前记得清空，不要把密钥发到 GitHub。
    ========================================================== */
 
 window.SIXIANG_CONFIG = {
-  supabaseUrl: "",      // 例：https://abcdefghijk.supabase.co
-  supabaseKey: "",      // 例：eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+  apiBase: "/api/diary",
+
+  supabaseUrl: "",      // 仅本机调试用，例：https://abcdefghijk.supabase.co
+  supabaseKey: "",      // 仅本机调试用，例：sb_publishable_xxxxxxxx
+
   table: "diary_entries",
-  version: "1.0.0"
+  version: "1.1.0"
 };
