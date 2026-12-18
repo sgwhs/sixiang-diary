@@ -1,0 +1,7 @@
+{
+  "name": "sixiang-diary",
+  "version": "1.0.0",
+  "private": true,
+  "description": "四象日记 - 低代码开发实践结课项目",
+  "engines": { "node": ">=18" }
+}
