@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>四象日记 · 把一天分成四块</title>
+<meta name="description" content="四象日记：吃了什么、做了什么、碎碎念、记账簿，把一天轻轻放进四个格子里。" />
+<meta name="theme-color" content="#FDF6EF" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F6D9C4'/%3E%3Crect x='12' y='12' width='18' height='18' rx='5' fill='%23E8926E'/%3E%3Crect x='34' y='12' width='18' height='18' rx='5' fill='%23A8BFA0'/%3E%3Crect x='12' y='34' width='18' height='18' rx='5' fill='%23E7B7B7'/%3E%3Crect x='34' y='34' width='18' height='18' rx='5' fill='%23C89F81'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="grain"></span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <i></i><i></i><i></i><i></i>
+    </span>
+    <div class="brand-text">
+      <strong>四象日记</strong>
+      <small>把一天，轻轻放进四个格子里</small>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav" aria-label="主导航">
+    <button class="nav-btn is-active" data-view="today"><span>四方格</span></button>
+    <button class="nav-btn" data-view="review"><span>回顾</span></button>
+    <button class="nav-btn" data-view="wallet"><span>小账本</span></button>
+    <button class="nav-btn" data-view="me"><span>我的</span></button>
+  </nav>
+
+  <div class="sync-pill" id="syncPill" title="数据保存状态">
+    <span class="dot"></span><span id="syncText">本地已保存</span>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- ============ 四方格 ============ -->
+  <section class="view is-active" id="view-today">
+
+    <div class="day-bar">
+      <div class="day-title">
+        <h1 id="dayNumber">12月18日</h1>
+        <p id="daySub">星期五 · 冬</p>
+      </div>
+
+      <div class="day-tools">
+        <div class="mood-box">
+          <span class="mood-label">心情</span>
+          <div class="mood-picker" id="moodPicker"></div>
+        </div>
+        <div class="day-nav">
+          <button class="ghost-btn" id="prevDay" aria-label="前一天">‹</button>
+          <button class="ghost-btn wide" id="todayBtn">今天</button>
+          <button class="ghost-btn" id="nextDay" aria-label="后一天">›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quad-grid">
+
+      <!-- 1 吃了什么 -->
+      <article class="card card-meal" data-quad="meal">
+        <header class="card-head">
+          <div class="card-name">
+            <span class="card-ico">🍚</span>
+            <div>
+              <h2>吃了什么</h2>
+              <p>好好吃饭，是今天最要紧的事</p>
+            </div>
+          </div>
+          <span class="card-badge" id="mealBadge">空</span>
+        </header>
+
+        <div class="chips" id="mealChips">
+          <button class="chip" data-fill="早餐：">早餐</button>
+          <button class="chip" data-fill="午餐：">午餐</button>
+          <button class="chip" data-fill="晚餐：">晚餐</button>
+          <button class="chip" data-fill="加餐：">加餐</button>
+          <button class="chip" data-fill="今天喝水 杯">喝水</button>
+        </div>
+
+        <textarea id="mealsInput" class="paper" rows="5" placeholder="早餐：一杯豆浆、两个包子&#10;午餐：食堂的番茄炒蛋盖饭…"></textarea>
+
+        <footer class="card-foot">
+          <span class="hint">随手记，不用工整</span>
+          <span class="counter" id="mealsCount">0 字</span>
+        </footer>
+      </article>
+
+      <!-- 2 做了什么 -->
+      <article class="card card-do" data-quad="do">
+        <header class="card-head">
+          <div class="card-name">
+            <span class="card-ico">🌿</span>
+            <div>
+              <h2>做了什么</h2>
+              <p>今天往前挪了一点点就够了</p>
+            </div>
+          </div>
+          <span class="card-badge" id="doBadge">空</span>
+        </header>
+
+        <div class="todo-add">
+          <input id="todoInput" type="text" placeholder="写一件今天做过的事，回车添加…" maxlength="60" />
+          <button class="mini-btn" id="todoAdd">添加</button>
+        </div>
+
+        <ul class="todo-list" id="todoList">
+          <li class="empty-line">还没有记录，先写一件小事吧 🌱</li>
+        </ul>
+
+        <footer class="card-foot">
+          <span class="hint" id="doProgress">完成 0 / 0</span>
+          <span class="counter">点一下圆圈可打勾</span>
+        </footer>
+      </article>
+
+      <!-- 3 碎碎念 -->
+      <article class="card card-mind" data-quad="mind">
+        <header class="card-head">
+          <div class="card-name">
+            <span class="card-ico">💭</span>
+            <div>
+              <h2>碎碎念</h2>
+              <p>想说的、没处说的，都放在这里</p>
+            </div>
+          </div>
+          <span class="card-badge" id="mindBadge">空</span>
+        </header>
+
+        <textarea id="thoughtsInput" class="paper tall" rows="7" placeholder="今天有点累，但食堂的糖醋排骨很好吃。&#10;明天想早点睡…"></textarea>
+
+        <footer class="card-foot">
+          <span class="hint" id="mindMood">还没有心情</span>
+          <span class="counter" id="thoughtsCount">0 字</span>
+        </footer>
+      </article>
+
+      <!-- 4 记账簿 -->
+      <article class="card card-wallet" data-quad="wallet">
+        <header class="card-head">
+          <div class="card-name">
+            <span class="card-ico">🧾</span>
+            <div>
+              <h2>记账簿</h2>
+              <p>钱花在哪儿，心里有个数</p>
+            </div>
+          </div>
+          <span class="card-badge money" id="dayTotal">¥0</span>
+        </header>
+
+        <div class="expense-form">
+          <div class="amount-wrap">
+            <span>¥</span>
+            <input id="amountInput" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal" />
+          </div>
+          <select id="catInput" aria-label="分类"></select>
+          <button class="mini-btn solid" id="expenseAdd">记一笔</button>
+        </div>
+
+        <input id="noteInput" class="note-input" type="text" placeholder="备注：比如 食堂午饭 / 奶茶（可不填）" maxlength="30" />
+
+        <ul class="expense-list" id="expenseList">
+          <li class="empty-line">今天还没有花钱记录 🍃</li>
+        </ul>
+
+        <footer class="card-foot">
+          <span class="hint">点金额右侧 × 可以删掉</span>
+          <span class="counter" id="expenseCount">0 笔</span>
+        </footer>
+      </article>
+    </div>
+
+    <div class="day-close">
+      <div class="close-inner">
+        <label for="summaryInput">给今天留一句话</label>
+        <input id="summaryInput" type="text" maxlength="60" placeholder="例：今天有点乱，但也吃到了好吃的。" />
+        <span class="save-note" id="saveNote"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 回顾 ============ -->
+  <section class="view" id="view-review">
+    <div class="panel">
+      <header class="panel-head">
+        <div>
+          <h1>回顾</h1>
+          <p>翻一翻走过的日子，看看自己是怎么过来的</p>
+        </div>
+        <div class="month-nav">
+          <button class="ghost-btn" id="prevMonth">‹</button>
+          <strong id="monthLabel">2026年12月</strong>
+          <button class="ghost-btn" id="nextMonth">›</button>
+        </div>
+      </header>
+
+      <div class="calendar-wrap">
+        <div class="calendar" id="calendar"></div>
+
+        <aside class="day-detail" id="dayDetail">
+          <p class="empty-tip">点日历上的某一天，就能看到那天的四个格子。</p>
+        </aside>
+      </div>
+    </div>
+
+    <div class="panel">
+      <header class="panel-head">
+        <div>
+          <h1>这个月的碎碎念</h1>
+          <p>只挑那些写下了心情的日子</p>
+        </div>
+      </header>
+      <div class="thought-wall" id="thoughtWall">
+        <p class="empty-tip">这个月还没有留下文字。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 小账本 ============ -->
+  <section class="view" id="view-wallet">
+    <div class="panel">
+      <header class="panel-head">
+        <div>
+          <h1>小账本</h1>
+          <p id="walletSub">本月 12 月，花了多少、花在哪儿</p>
+        </div>
+        <div class="month-nav">
+          <button class="ghost-btn" id="walletPrev">‹</button>
+          <strong id="walletMonth">2026年12月</strong>
+          <button class="ghost-btn" id="walletNext">›</button>
+        </div>
+      </header>
+
+      <div class="stat-row">
+        <div class="stat"><span>本月支出</span><strong id="statTotal">¥0.00</strong></div>
+        <div class="stat"><span>记账笔数</span><strong id="statCount">0 笔</strong></div>
+        <div class="stat"><span>日均支出</span><strong id="statAvg">¥0.00</strong></div>
+        <div class="stat"><span>花钱最多</span><strong id="statTop">—</strong></div>
+      </div>
+
+      <div class="wallet-grid">
+        <div class="wallet-block">
+          <h3>花在哪儿了</h3>
+          <ul class="cat-bars" id="catBars"><li class="empty-line">还没有数据</li></ul>
+        </div>
+        <div class="wallet-block">
+          <h3>每天花了多少</h3>
+          <div class="bars" id="dayBars"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <header class="panel-head">
+        <div><h1>账目明细</h1><p>按时间倒序，最近的在最上面</p></div>
+      </header>
+      <ul class="ledger" id="ledger"><li class="empty-line">这个月还没有账目。</li></ul>
+    </div>
+  </section>
+
+  <!-- ============ 我的 ============ -->
+  <section class="view" id="view-me">
+    <div class="panel">
+      <header class="panel-head">
+        <div><h1>我的</h1><p>一点点设置，一点点记录</p></div>
+      </header>
+
+      <div class="me-hero">
+        <div class="avatar" id="avatar">四</div>
+        <div class="me-info">
+          <input id="nicknameInput" type="text" maxlength="12" placeholder="给自己起个名字" />
+          <p id="meStarted">从 2026年12月18日 开始记录</p>
+        </div>
+      </div>
+
+      <div class="stat-row four">
+        <div class="stat"><span>记录天数</span><strong id="meDays">0 天</strong></div>
+        <div class="stat"><span>写下文字</span><strong id="meWords">0 字</strong></div>
+        <div class="stat"><span>累计开销</span><strong id="meMoney">¥0</strong></div>
+        <div class="stat"><span>最长连续</span><strong id="meStreak">0 天</strong></div>
+      </div>
+
+      <div class="setting-list">
+        <div class="setting">
+          <div>
+            <strong>数据存放</strong>
+            <p id="cloudState">正在检查云端…</p>
+          </div>
+          <button class="mini-btn" id="syncNow">同步一次</button>
+        </div>
+
+        <div class="setting">
+          <div>
+            <strong>备份与搬家</strong>
+            <p>导出成一份 JSON，换电脑也不会丢</p>
+          </div>
+          <div class="btn-row">
+            <button class="mini-btn" id="exportBtn">导出</button>
+            <label class="mini-btn ghost-file">导入<input id="importInput" type="file" accept="application/json" hidden /></label>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div>
+            <strong>清空本机记录</strong>
+            <p>只清这台设备上的缓存，云端数据不动</p>
+          </div>
+          <button class="mini-btn danger" id="clearBtn">清空</button>
+        </div>
+
+        <div class="setting">
+          <div>
+            <strong>关于四象日记</strong>
+            <p>低代码开发实践结课作品 · 纯静态页面 + Supabase 数据库</p>
+          </div>
+          <span class="version" id="versionTag">v1.0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="./assets/js/config.js"></script>
+<script src="./assets/js/store.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>
