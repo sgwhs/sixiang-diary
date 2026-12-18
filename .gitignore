@@ -1,0 +1,26 @@
+# 依赖
+node_modules/
+.pnp
+.pnp.js
+
+# 环境变量（千万不要提交）
+.env
+.env.*
+!.env.example
+
+# 构建产物
+dist/
+build/
+.vercel
+.next
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+
+# 日志
+npm-debug.log*
+yarn-error.log*
+*.log
