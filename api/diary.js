@@ -9,7 +9,7 @@
    密钥只放在服务端，不会出现在浏览器代码和 GitHub 仓库里。
    ========================================================== */
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   const base = String(process.env.SUPABASE_URL || "").replace(/\/+$/, "");
   const key = String(process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "");
   const table = String(process.env.SUPABASE_TABLE || "diary_entries");
