@@ -1,7 +1,7 @@
 /* ==========================================================
    四象日记 · 数据层
    1) 本地：localStorage，永远可用
-   2) 云端：Supabase REST（不依赖任何第三方 SDK）
+   2) 云端：Supabase（线上走 /api/diary 后端函数，本机可直连）
    ========================================================== */
 
 const LS_ENTRIES = "sixiang_diary_entries_v1";
@@ -101,17 +101,38 @@ const Local = {
   saveProfile(p) { localStorage.setItem(LS_PROFILE, JSON.stringify(p)); }
 };
 
-/* ---------------- Supabase REST ---------------- */
+/* ---------------- Supabase 访问 ----------------
+   线上（Vercel）走 api 模式：前端只请求本站的 /api/diary，
+   由后端函数读取环境变量 SUPABASE_URL / SUPABASE_ANON_KEY 去访问数据库。
+   这样密钥只存在服务端，不会出现在 GitHub 仓库里。
+
+   本机调试可以走 direct 模式：在 config.js 里填 url 和 key，
+   直接请求 Supabase REST（不要提交到公开仓库）。
+   ---------------------------------------------------------- */
+function isLocalHost() {
+  const h = location.hostname;
+  return location.protocol === "file:" || h === "" || h === "localhost" || h === "127.0.0.1" || h === "0.0.0.0";
+}
+
 const Cloud = {
-  get enabled() {
+  get mode() {
     const c = window.SIXIANG_CONFIG || {};
-    return !!(c.supabaseUrl && c.supabaseKey);
+    if (c.supabaseUrl && c.supabaseKey) return "direct";
+    if (c.apiBase && !isLocalHost()) return "api";
+    return "off";
   },
-  base() {
+  get enabled() {
+    return this.mode !== "off";
+  },
+  apiBase() {
+    const c = window.SIXIANG_CONFIG || {};
+    return String(c.apiBase || "/api/diary").replace(/\/+$/, "");
+  },
+  directBase() {
     const c = window.SIXIANG_CONFIG || {};
     return String(c.supabaseUrl).replace(/\/+$/, "") + "/rest/v1/" + (c.table || "diary_entries");
   },
-  headers() {
+  directHeaders() {
     const c = window.SIXIANG_CONFIG || {};
     return {
       "apikey": c.supabaseKey,
@@ -119,11 +140,24 @@ const Cloud = {
       "Content-Type": "application/json"
     };
   },
+  hint(text, status) {
+    if (String(text).indexOf("SUPABASE_NOT_CONFIGURED") >= 0) {
+      return "服务端还没配置 SUPABASE_URL / SUPABASE_ANON_KEY";
+    }
+    return "云端请求失败 " + status + " " + String(text).slice(0, 160);
+  },
 
   /* 拉全部记录 */
   async fetchAll() {
-    const res = await fetch(this.base() + "?select=*&order=entry_date.asc", {
-      headers: this.headers()
+    if (this.mode === "api") {
+      const res = await fetch(this.apiBase() + "?select=*", { cache: "no-store" });
+      const text = await res.text();
+      if (!res.ok) throw new Error(this.hint(text, res.status));
+      const rows = JSON.parse(text || "[]");
+      return Array.isArray(rows) ? rows : [];
+    }
+    const res = await fetch(this.directBase() + "?select=*&order=entry_date.asc", {
+      headers: this.directHeaders()
     });
     if (!res.ok) throw new Error("云端读取失败 " + res.status + " " + (await res.text()).slice(0, 160));
     return await res.json();
@@ -141,9 +175,18 @@ const Cloud = {
       summary: entry.summary || "",
       updated_at: new Date().toISOString()
     };
-    const res = await fetch(this.base() + "?on_conflict=entry_date", {
+    if (this.mode === "api") {
+      const res = await fetch(this.apiBase(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(this.hint(await res.text(), res.status));
+      return true;
+    }
+    const res = await fetch(this.directBase() + "?on_conflict=entry_date", {
       method: "POST",
-      headers: Object.assign({}, this.headers(), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      headers: Object.assign({}, this.directHeaders(), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
       body: JSON.stringify(body)
     });
     if (!res.ok) throw new Error("云端写入失败 " + res.status + " " + (await res.text()).slice(0, 160));
@@ -151,9 +194,15 @@ const Cloud = {
   },
 
   async remove(date) {
-    const res = await fetch(this.base() + "?entry_date=eq." + encodeURIComponent(date), {
+    const q = "?entry_date=eq." + encodeURIComponent(date);
+    if (this.mode === "api") {
+      const res = await fetch(this.apiBase() + q, { method: "DELETE" });
+      if (!res.ok) throw new Error(this.hint(await res.text(), res.status));
+      return true;
+    }
+    const res = await fetch(this.directBase() + q, {
       method: "DELETE",
-      headers: this.headers()
+      headers: this.directHeaders()
     });
     if (!res.ok) throw new Error("云端删除失败 " + res.status);
     return true;
